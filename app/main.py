@@ -3,6 +3,10 @@ from fastapi import FastAPI, Response, status, HTTPException
 from fastapi import Body
 from pydantic import BaseModel
 from random import randrange
+import psycopg2
+from psycopg2.extras import RealDictCursor
+import time
+
 
 app = FastAPI()
 
@@ -12,7 +16,21 @@ class Post(BaseModel):
     title:str
     content: str
     published: bool = True
-    rating: Optional[int] = None
+
+while True:
+
+    try:
+        conn = psycopg2.connect(host='localhost', database='fastapi',
+             user='postgres', password='#Nasir9325', cursor_factory=RealDictCursor)
+        cursor = conn.cursor()
+        print('Database connection was successfully!')
+        break
+
+    except Exception as error:
+        print('Connecting to database as failed')
+        print('Error', error)
+        time.sleep(2)
+
 
 
 my_posts = [{'title': 'title of post 1', 'content': 'content of post 1', 'id': 1}, {'title': 'favorite foods', 'content': 'I like pizza', 'id': 2}]
@@ -71,3 +89,9 @@ def delete_post(id: int):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f'post with id: {id} does not exist')
     my_posts.pop(index)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.put("/posts/{id}")
+def update_post(id: int, post: Post):
+    print(post)
+    return {'message': 'updated post'}
