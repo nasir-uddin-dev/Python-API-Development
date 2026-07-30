@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from .. import models, schema
 from ..database import engine, get_db
 
-router = APIRouter()
+router = APIRouter(tags=["Posts"])
 
 @router.get('/posts', response_model=List[schema.Post])
 async def get_posts(db: Session = Depends(get_db)):

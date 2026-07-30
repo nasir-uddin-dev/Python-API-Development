@@ -1,12 +1,12 @@
 # ------------------------ User API --------------------------------------
 from fastapi import FastAPI, Response, status, HTTPException, Depends, APIRouter
-from psycopg2 import IntegrityError
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from .. import models, schema, utils
 from ..database import get_db
 
 
-router = APIRouter()
+router = APIRouter(tags=["Users"])
 
 @router.post("/users", status_code=status.HTTP_201_CREATED, response_model=schema.UserOut)
 def create_user(user: schema.UserCreate, db: Session = Depends(get_db)):
@@ -23,7 +23,8 @@ def create_user(user: schema.UserCreate, db: Session = Depends(get_db)):
         return new_user
     except IntegrityError as e:
         db.rollback()
-        if "users_email_key" in str(e):
+        error_message = str(e.orig if getattr(e, "orig", None) else e)
+        if "users_email_key" in error_message:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Email already exists"
